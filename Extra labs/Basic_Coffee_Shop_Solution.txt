@@ -1,0 +1,171 @@
+public enum Size {
+	SMALL, MEDIUM, LARGE
+}
+//----------------------------------
+class Beverage {
+
+	String drinkName;
+	Size drinkSize;
+	double price;
+
+	public Beverage(String drinkName, Size drinkSize, double price) {
+		this.drinkName = drinkName;
+		this.drinkSize = drinkSize;
+		this.price = price;
+	}
+
+	@Override
+	public String toString() {
+		return	String.format("%s (%s) - £%.2f", drinkName, drinkSize, price);
+	}
+}
+//----------------------------------
+class Order {
+
+	private static int counter = 1;
+
+	String orderId;
+	
+	private Beverage beverage;
+
+	// Constructor
+	public Order(Beverage beverage) {
+		this.orderId = "Ord" + counter++;
+		this.beverage = beverage;
+	}
+
+	public double gePrice() {
+		return beverage.price;
+	}
+
+	@Override
+	public String toString() {
+		return String.format("OrderID: %s, %s, £%.2f", orderId, beverage, gePrice());
+	}
+}
+//----------------------------------
+public class CoffeeShop {
+
+	public static void main(String[] args) {
+		CoffeeShopApp.open();
+	}
+}
+
+class CoffeeShopApp {
+
+	public static void open() {
+
+		Manager manager = new Manager();
+
+		manager.addToMenu("Coffee", 2.50);
+		manager.addToMenu("Latte", 3.50);
+		manager.addToMenu("Cappuccino", 3.00);
+		manager.addToMenu("Mocha", 4.00);
+
+		// Create orders
+		manager.createOrder("Latte", Size.MEDIUM);
+		manager.createOrder("Mocha", Size.LARGE);
+		manager.createOrder("Coffee", Size.SMALL);
+
+		// Process orders
+		manager.processNextOrder();
+		manager.processNextOrder();
+		manager.processNextOrder();
+		
+		// Status
+		manager.showStatus();
+
+		System.out.println("Completed Orders:");
+
+		for (Order order : manager.completedOrders) {
+			System.out.println(order);
+		}
+
+		System.out.println("\nPending Orders:");
+
+		for (Order order : manager.pendingOrders) {
+			System.out.println(order);
+		}
+	}
+}
+//---------------------------------------
+class Manager {
+
+	Map<String, Double> menu;
+	List<Order> completedOrders;
+	Queue<Order> pendingOrders;
+
+	public Manager() {
+		menu = new HashMap<>();
+		completedOrders = new ArrayList<>();
+		pendingOrders = new LinkedList<>();
+	}
+
+	public Order createOrder(String drinkName, Size size) {
+		double basePrice = menu.get(drinkName);
+		double sizeMultiplier = 1.0;
+
+		Size x = Size.MEDIUM;
+		
+		switch (size) {
+		case MEDIUM:
+			sizeMultiplier = 1.3;
+			break;
+		case LARGE:
+			sizeMultiplier = 1.6;
+			break;
+		case SMALL:
+			sizeMultiplier = 1.0;
+			break;
+		}
+		double finalPrice = basePrice * sizeMultiplier;
+		Beverage beverage = new Beverage(drinkName, size, finalPrice);
+		
+		Order order = new Order(beverage);
+		addOrderToQueue(order);
+		return order;
+	}
+
+	public void addToMenu(String name, double price) {
+		menu.put(name, price);
+	}
+
+	public void addOrderToQueue(Order order) {
+		pendingOrders.add(order);
+		System.out.println("Added to queue: " + order.orderId);
+	}
+
+	public void processNextOrder() {
+
+		if (!pendingOrders.isEmpty()) {
+
+			Order order = pendingOrders.poll();
+			completedOrders.add(order);
+			System.out.println("Processed: " + order.orderId);
+
+		} else {
+			System.out.println("No orders in queue to process.");
+		}
+	}
+
+	public double getTotalRevenue() {
+
+		double total = 0;
+
+		for (Order order : completedOrders) {
+			total += order.gePrice();
+		}
+
+		return total;
+	}
+
+	public void showStatus() {
+
+		System.out.println("\n--- Coffee Shop Status ---");
+		System.out.println("Pending Orders: " + pendingOrders.size());
+		System.out.println("Completed Orders: " + completedOrders.size());
+		System.out.printf("Total Revenue: £%.2f \n", getTotalRevenue());
+		System.out.println("---------------------------\n");
+	}
+}
+//-----------------------------------------------------
