@@ -1,0 +1,84 @@
+package project1;
+
+public class Account {
+    private int accountNumber;
+    private String accountHolder;
+    private double balance;
+
+    public Account(int accountNumber, String accountHolder, double balance) {
+        this.accountNumber = accountNumber;
+        this.accountHolder = accountHolder;
+        this.balance = balance;
+    }
+
+    public int getAccountNumber() {
+        return accountNumber;
+    }
+
+    public String getAccountHolder() {
+        return accountHolder;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    @Override
+    public String toString() {
+        return "Number=" + accountNumber +
+               ", Holder=" + accountHolder +
+               ", Balance=£" + balance ;
+    }
+}
+//-------------------------------------------------------------
+import java.util.Comparator;
+
+public class AccountBalanceComparator implements Comparator<Account> {
+
+    @Override
+    public int compare(Account a1, Account a2) {
+        return Double.compare(a1.getBalance(), a2.getBalance());
+    }
+}
+//-------------------------------------------------------------
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class Program {
+	public static void main(String[] args) {
+
+		List<Account> accounts = new ArrayList<>();
+
+		accounts.add(new Account(1003, "Mike", 2500.00));
+		accounts.add(new Account(1001, "Sarah", 5000.00));
+		accounts.add(new Account(1002, "John", 1500.00));
+
+		Collections.sort(accounts, new AccountBalanceComparator());
+
+		System.out.println("Accounts sorted by balance:");
+
+		for (Account account : accounts) {
+			System.out.println(account);
+		}
+
+		UsingLambdaExpression();
+	}
+
+	private static void UsingLambdaExpression() {
+		List<Account> accounts = new ArrayList<>();
+
+		accounts.add(new Account(1003, "Mike", 2500.00));
+		accounts.add(new Account(1001, "Sarah", 5000.00));
+		accounts.add(new Account(1002, "John", 1500.00));
+
+		Collections.sort(accounts,
+			    (a1, a2) -> Double.compare(a1.getAccountNumber(), a2.getAccountNumber()));
+
+		System.out.println("Accounts sorted by AccountNumber:");
+
+		for (Account account : accounts) {
+			System.out.println(account);
+		}
+	}
+}
