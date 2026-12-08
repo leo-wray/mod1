@@ -1,0 +1,183 @@
+package lab1;
+
+import java.io.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+
+
+class StudentAlreadyRegisteredException extends Exception{
+	
+}
+
+class Person implements Serializable {
+	private String name;
+	private String email;
+
+	public Person(String name, String email) {
+		this.name = name;
+		this.email = email;
+	}
+
+	@Override
+	public String toString() {
+		return getDetails();
+	}
+	public String getDetails() {
+		return name + " (" + email + ")";
+	}
+}
+
+// ----------------- Student Class -----------------
+class Student extends Person implements Serializable {
+	private String studentId;
+
+	public Student(String name, String email, String studentId) {
+		super(name, email);
+		this.studentId = studentId;
+	}
+
+	public String getStudentId() {
+		return studentId;
+	}
+
+//	public String toString() {
+//		return getDetails();
+//	}
+	@Override
+	public String getDetails() {
+		return "ID: " + studentId + " " + super.getDetails();
+	}
+}
+
+class Trainer extends Person{
+
+	public Trainer(String name, String email) {
+		super(name, email);
+	}
+}
+
+enum CourseCategory {
+    AI,
+    CLOUD_AND_IT,
+    CYBER_SECURITY,
+    DATA,
+    SOFTWARE_AND_DEVOPS,
+    PRODUCT_AND_BUSINESS_ANALYSIS,
+    PROJECT_MANAGEMENT,
+    LEADERSHIP_AND_HUMAN_SKILLS,
+    DIGITAL_MARKETING,
+    SERVICE_MANAGEMENT,
+    APPRENTICESHIPS
+}
+// ----------------- Course Class -----------------
+class Course implements Serializable {
+	private String courseName;
+	private HashMap<Student, Integer> studentGrades;
+	private CourseCategory category;
+	private Trainer trainer;
+	private int duration;
+	
+	public int getDuration() {
+		return duration;
+	}
+
+	public void setDuration(int duration) {
+		this.duration = duration;
+	}
+
+	public Trainer getTrainer() {
+		return trainer;
+	}
+
+	public void setTrainer(Trainer trainer) {
+		this.trainer = trainer;
+	}
+
+	public CourseCategory getCategory() {
+		return category;
+	}
+
+	public void setCategory(CourseCategory category) {
+		this.category = category;
+	}
+
+	public Course(String courseName) {
+		this.courseName = courseName;
+		this.studentGrades = new HashMap<>();
+	}
+
+	public void addStudent(Student s, int grade) throws StudentAlreadyRegisteredException{
+		if(studentGrades.containsKey(s)) {
+			throw new StudentAlreadyRegisteredException();
+		}
+		studentGrades.put(s, grade);
+	}
+
+	public void printStudentList() {
+		System.out.println("Course: " + courseName);
+		System.out.println("Duration: " + duration);
+		System.out.println("Trainer: " + getTrainer());
+		for (Student s : studentGrades.keySet()) {
+//			System.out.println(" - " + s.getDetails() + studentGrades.get(s));
+			System.out.println(" - " + s + "->" + studentGrades.get(s));
+		}
+	}
+}
+
+
+// ----------------- Main Program -----------------
+public class Main {
+	public static void main(String[] args) throws FileNotFoundException, IOException, ClassNotFoundException, StudentAlreadyRegisteredException {
+		createAndSaveCourseAndStudents();
+		loadAllCoursesAndStudentsInEachCourse();
+	}
+
+	private static void loadAllCoursesAndStudentsInEachCourse() throws FileNotFoundException, IOException, ClassNotFoundException {
+		ObjectInputStream in = new ObjectInputStream(new FileInputStream("c:/labs/courses.dat"));
+
+		ArrayList<Course> courses = (ArrayList<Course>) in.readObject();
+
+		in.close();
+
+		for (Course c : courses) {
+			c.printStudentList();
+		}
+	}
+
+	private static void createAndSaveCourseAndStudents() throws IOException, FileNotFoundException, StudentAlreadyRegisteredException {
+		// Create courses
+		ArrayList<Course> courses = new ArrayList<>();
+		Course javaCourse = new Course("Java Programming");
+		javaCourse.setDuration(12);
+		javaCourse.setTrainer(new Trainer("Mike","mike@qa.com"));
+		Course dbCourse = new Course("Databases");
+		dbCourse.setDuration(12);
+		dbCourse.setTrainer(new Trainer("Linda","linda@qa.com"));
+		courses.add(javaCourse);
+		courses.add(dbCourse);
+
+		// Create students
+		Student s1 = new Student("Alice", "alice@hotmail.com", "S001");
+		Student s2 = new Student("Bob", "bob@gmail.com", "S002");
+		Student s3 = new Student("Mike", "charlie@QA.com", "S003");
+
+		// Enrol students into courses with grades
+		javaCourse.addStudent(s1, 85);
+		dbCourse.addStudent(s2, 65);
+		// dbCourse.addStudent(s2, 65);
+		
+		dbCourse.addStudent(s3, 90);
+
+		// Print all students in each course
+		System.out.println("=== Students in Each Course ===");
+		for (Course c : courses) {
+			c.printStudentList();
+		}
+		// ---- Save to a file----------------
+		ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("c:/labs/courses.dat"));
+
+		out.writeObject(courses);
+		out.close();
+	}
+}
